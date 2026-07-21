@@ -1,0 +1,1726 @@
+/* ============================================
+   XADREZ NO ZOOLÓGICO - ESTILO 2.5D PREMIUM
+   Tema: Zoológico lúdico e acolhedor
+   ============================================ */
+
+/* Reset e configurações base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-green: #7BC96F;
+    --secondary-green: #A8E6A3;
+    --warm-yellow: #FFD966;
+    --soft-orange: #FFB347;
+    --sky-blue: #87CEEB;
+    --soft-pink: #FFB6C1;
+    --wood-brown: #D4A574;
+    --dark-brown: #8B6F47;
+    --cream: #FFF8DC;
+    --light-gray: #F5F5F5;
+    
+    --shadow-soft: 0 4px 8px rgba(0, 0, 0, 0.15);
+    --shadow-medium: 0 6px 12px rgba(0, 0, 0, 0.2);
+    --shadow-strong: 0 8px 16px rgba(0, 0, 0, 0.25);
+    
+    --cell-size: min(9vw, 70px);
+    --board-size: calc(var(--cell-size) * 8);
+    --board-zoom: 1;
+}
+
+body {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+    overflow-x: hidden;
+    user-select: none;
+    min-height: 100vh;
+}
+
+/* ============================================
+   ZOO BACKGROUND (CENÁRIO DO ZOOLÓGICO)
+   ============================================ */
+
+.zoo-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('cenario.gif') center center / cover no-repeat;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.zoo-clouds,
+.zoo-trees,
+.zoo-fence,
+.zoo-bushes {
+    display: none;
+}
+
+.cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.7;
+    animation: cloudFloat 30s linear infinite;
+}
+
+.cloud.c1 {
+    width: 120px;
+    height: 50px;
+    top: 20px;
+    left: -120px;
+    animation-duration: 40s;
+}
+
+.cloud.c2 {
+    width: 180px;
+    height: 60px;
+    top: 50px;
+    left: -180px;
+    animation-duration: 50s;
+    animation-delay: 10s;
+}
+
+.cloud.c3 {
+    width: 100px;
+    height: 40px;
+    top: 80px;
+    left: -100px;
+    animation-duration: 35s;
+    animation-delay: 20s;
+}
+
+@keyframes cloudFloat {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(100vw + 200px)); }
+}
+
+.zoo-trees {
+    position: absolute;
+    bottom: 100px;
+    width: 100%;
+    display: none;
+    justify-content: space-around;
+    pointer-events: none;
+}
+
+.tree {
+    font-size: 4rem;
+    opacity: 0;
+    animation: none;
+}
+
+.tree.t1 { animation-delay: 0s; }
+.tree.t2 { animation-delay: 0.5s; }
+.tree.t3 { animation-delay: 1s; }
+.tree.t4 { animation-delay: 1.5s; }
+.tree.t5 { animation-delay: 2s; }
+
+@keyframes treeSway {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+}
+
+.zoo-fence {
+    position: absolute;
+    bottom: 60px;
+    width: 100%;
+    height: 40px;
+    background: repeating-linear-gradient(
+        90deg,
+        #8B4513 0px,
+        #8B4513 8px,
+        transparent 8px,
+        transparent 40px
+    );
+    border-top: 6px solid #A0522D;
+    border-bottom: 6px solid #A0522D;
+    opacity: 0.5;
+}
+
+.zoo-bushes {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    display: none;
+    justify-content: space-around;
+    font-size: 2.5rem;
+    opacity: 0;
+}
+
+.sparkles-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* ============================================
+   SISTEMA DE TELAS (SCREENS)
+   ============================================ */
+
+.screen {
+    display: none;
+    width: 100vw;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+}
+
+.screen.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* ============================================
+   TELA INICIAL
+   ============================================ */
+
+.start-content {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.97);
+    padding: 2.5rem 2rem;
+    border-radius: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    max-width: 90%;
+    border: 4px solid var(--warm-yellow);
+}
+
+.title-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.title-zoo {
+    font-size: 2rem;
+}
+
+.game-title {
+    font-size: clamp(2rem, 6vw, 3rem);
+    color: var(--dark-brown);
+    text-shadow: 3px 3px 0px var(--warm-yellow);
+    line-height: 1.2;
+}
+
+.mascot-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.8rem;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+}
+
+.mascot-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    animation: mascotBounce 2s ease-in-out infinite;
+    animation-delay: var(--delay);
+    border: 3px solid rgba(255,255,255,0.5);
+}
+
+@keyframes mascotBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* ============================================
+   BOTÕES
+   ============================================ */
+
+.btn-start {
+    background: linear-gradient(135deg, var(--warm-yellow) 0%, var(--soft-orange) 100%);
+    border: 4px solid var(--dark-brown);
+    color: var(--dark-brown);
+    font-size: 1.4rem;
+    font-weight: bold;
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 179, 71, 0.4);
+    transition: all 0.3s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-start:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 30px rgba(255, 179, 71, 0.5);
+}
+
+.btn-start:active {
+    transform: translateY(0);
+}
+
+.btn-icon {
+    font-size: 1.5rem;
+}
+
+.btn-action {
+    background: white;
+    border: 3px solid var(--primary-green);
+    color: var(--dark-brown);
+    font-size: 1rem;
+    font-weight: bold;
+    padding: 0.7rem 1.3rem;
+    border-radius: 25px;
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.btn-action:hover {
+    background: var(--secondary-green);
+    transform: scale(1.05);
+    color: white;
+}
+
+.start-tips {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    color: var(--dark-brown);
+    line-height: 2;
+}
+
+/* ============================================
+   HUD DO JOGO
+   ============================================ */
+
+.game-hud {
+    width: 95%;
+    max-width: 650px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.97);
+    padding: 0.8rem 1.5rem;
+    border-radius: 20px;
+    box-shadow: var(--shadow-medium);
+    margin-bottom: 0.8rem;
+    border: 3px solid var(--warm-yellow);
+}
+
+.hud-player {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.hud-avatar {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, var(--secondary-green), var(--primary-green));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: var(--shadow-soft);
+}
+
+.hud-bot .hud-avatar {
+    background: linear-gradient(135deg, var(--soft-orange), var(--soft-pink));
+}
+
+.hud-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.hud-name {
+    font-weight: bold;
+    font-size: 1rem;
+    color: var(--dark-brown);
+}
+
+.hud-stars {
+    font-size: 1.2rem;
+    color: var(--warm-yellow);
+}
+
+.hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.hud-turn {
+    background: var(--primary-green);
+    padding: 0.5rem 1.2rem;
+    border-radius: 15px;
+    transition: background 0.3s ease;
+}
+
+.hud-turn span {
+    color: white;
+    font-weight: bold;
+    font-size: 0.95rem;
+}
+
+.hud-captured {
+    font-size: 0.9rem;
+    min-height: 20px;
+}
+
+/* ============================================
+   TABULEIRO DE XADREZ (3D/2D HÍBRIDO)
+   ============================================ */
+
+.board-wrapper {
+    position: relative;
+    perspective: 800px;
+    transform: scale(var(--board-zoom));
+    transition: transform 0.4s ease;
+}
+
+/* 3D board with elevated angle view */
+.board-frame {
+    background: 
+        linear-gradient(135deg, #3E2723 0%, #5D4037 20%, #4E342E 40%, #6D4C41 60%, #5D4037 80%, #3E2723 100%);
+    padding: 14px;
+    border-radius: 16px;
+    box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.5),
+        0 10px 30px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+    transform: rotateX(25deg);
+    transform-style: preserve-3d;
+    transition: transform 0.8s ease-in-out;
+    border: 2px solid rgba(255, 215, 0, 0.3);
+    position: relative;
+}
+
+/* Board thickness/depth effect */
+.board-frame::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -12px;
+    height: 12px;
+    background: linear-gradient(180deg, #3E2723 0%, #2C1A0F 100%);
+    border-radius: 0 0 16px 16px;
+    transform: rotateX(-90deg);
+    transform-origin: top;
+}
+
+/* Efeito de relevo na moldura */
+.board-frame::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 215, 0, 0.15);
+    pointer-events: none;
+}
+
+.board-coords-top {
+    display: flex;
+    padding-left: 22px;
+    margin-bottom: 6px;
+}
+
+.board-coords-top span {
+    width: var(--cell-size);
+    text-align: center;
+    color: #FFD700;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.board-middle {
+    display: flex;
+    align-items: stretch;
+}
+
+.board-coords-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding-right: 6px;
+}
+
+.board-coords-left span {
+    height: var(--cell-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    color: #FFD700;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+/* O grid do tabuleiro com linhas visíveis */
+.chess-board {
+    display: grid;
+    grid-template-columns: repeat(8, var(--cell-size));
+    grid-template-rows: repeat(8, var(--cell-size));
+    gap: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 
+        inset 0 0 0 2px rgba(62, 39, 35, 0.8),
+        0 4px 12px rgba(0, 0, 0, 0.3);
+    border: 2px solid #3E2723;
+}
+
+/* Células com bordas visíveis e efeito 3D */
+.cell {
+    width: var(--cell-size);
+    height: var(--cell-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: visible;
+    /* Bordas que criam as linhas do grid */
+    border-right: 1px solid rgba(62, 39, 35, 0.4);
+    border-bottom: 1px solid rgba(62, 39, 35, 0.4);
+}
+
+/* Casas claras - marfim/creme com textura sutil */
+.cell.light {
+    background: 
+        linear-gradient(145deg, #FAEBD7 0%, #F5DEB3 40%, #FDEBD0 100%);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+/* Casas escuras - verde escuro estilo tabuleiro premium */
+.cell.dark {
+    background: 
+        linear-gradient(145deg, #6B8E5A 0%, #556B2F 40%, #6B8E5A 100%);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.cell:hover {
+    filter: brightness(1.2);
+    z-index: 5;
+    box-shadow: 
+        inset 0 0 15px rgba(255, 217, 102, 0.6),
+        0 0 8px rgba(255, 217, 102, 0.3);
+}
+
+.cell.selected {
+    background: linear-gradient(145deg, #FFE082 0%, #FFD54F 50%, #FFCA28 100%) !important;
+    box-shadow: 
+        inset 0 0 20px rgba(255, 179, 71, 0.8),
+        0 0 15px rgba(255, 179, 71, 0.5);
+    animation: pulse 1.2s infinite;
+    z-index: 3;
+}
+
+@keyframes pulse {
+    0%, 100% { 
+        box-shadow: inset 0 0 20px rgba(255, 179, 71, 0.8), 0 0 15px rgba(255, 179, 71, 0.5);
+    }
+    50% { 
+        box-shadow: inset 0 0 30px rgba(255, 179, 71, 1), 0 0 20px rgba(255, 179, 71, 0.7);
+    }
+}
+
+.cell.in-check {
+    background: linear-gradient(145deg, #EF5350 0%, #D32F2F 50%, #C62828 100%) !important;
+    box-shadow: 
+        inset 0 0 20px rgba(211, 47, 47, 0.8),
+        0 0 18px rgba(211, 47, 47, 0.6);
+    animation: checkPulse 0.8s infinite;
+    z-index: 3;
+}
+
+@keyframes checkPulse {
+    0%, 100% { 
+        box-shadow: inset 0 0 20px rgba(211, 47, 47, 0.8), 0 0 18px rgba(211, 47, 47, 0.6);
+    }
+    50% { 
+        box-shadow: inset 0 0 35px rgba(255, 23, 68, 1), 0 0 25px rgba(255, 23, 68, 0.8);
+    }
+}
+
+.cell.valid-move::after {
+    content: '';
+    position: absolute;
+    width: 30%;
+    height: 30%;
+    background: radial-gradient(circle, rgba(76, 175, 80, 0.9) 0%, rgba(76, 175, 80, 0.3) 70%);
+    border-radius: 50%;
+    opacity: 0.9;
+    animation: hintPulse 1.5s infinite;
+    box-shadow: 0 0 8px rgba(76, 175, 80, 0.5);
+}
+
+@keyframes hintPulse {
+    0%, 100% { transform: scale(0.8); opacity: 0.7; }
+    50% { transform: scale(1.2); opacity: 1; }
+}
+
+.cell.valid-capture::after {
+    content: '';
+    position: absolute;
+    width: 80%;
+    height: 80%;
+    border: 3px solid rgba(244, 67, 54, 0.8);
+    border-radius: 50%;
+    opacity: 0.9;
+    animation: capturePulse 1s infinite;
+    box-shadow: 0 0 12px rgba(244, 67, 54, 0.4);
+}
+
+@keyframes capturePulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.7; }
+    50% { transform: scale(1.05); opacity: 1; }
+}
+
+/* ============================================
+   PEÇAS DO XADREZ (BRINQUEDO 3D PREMIUM)
+   ============================================ */
+
+.piece {
+    width: 90%;
+    height: 90%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    gap: 1px;
+    /* Pieces are visual-only, cells handle all clicks */
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Pieces visually float via the image drop-shadow */
+.piece-img {
+    width: calc(var(--cell-size) * 1.0);
+    height: calc(var(--cell-size) * 1.0);
+    object-fit: contain;
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.4));
+    pointer-events: none;
+    /* Subtle float using only translateY, no 3D transforms */
+    animation: pieceFloat 3s ease-in-out infinite;
+}
+
+@keyframes pieceFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+
+/* Stagger float timing so pieces don't all bob together */
+.piece:nth-child(odd) .piece-img { animation-delay: -1s; }
+.cell:nth-child(even) .piece-img { animation-delay: -0.5s; }
+.cell:nth-child(3n) .piece-img { animation-delay: -1.5s; }
+
+/* Floating shadow on the cell beneath the piece */
+.cell:has(.piece)::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 25%;
+    width: 50%;
+    height: 5px;
+    background: radial-gradient(ellipse, rgba(0,0,0,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    animation: shadowFloat 3s ease-in-out infinite;
+}
+
+@keyframes shadowFloat {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(0.75); opacity: 0.25; }
+}
+
+.cell:hover .piece-img {
+    animation-play-state: paused;
+    transform: translateY(-6px);
+}
+
+@keyframes pieceIdle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+}
+
+/* Base/pedestal da peça */
+.piece-base {
+    font-size: calc(var(--cell-size) * 0.15);
+    font-weight: bold;
+    padding: 1px 5px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1.2;
+    box-shadow: 
+        0 1px 3px rgba(0,0,0,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.piece.white .piece-base {
+    background: linear-gradient(180deg, #FFFDE7 0%, #F5DEB3 50%, #EED9A0 100%);
+    color: #5D4037;
+    border: 1px solid #D4A574;
+}
+
+.piece.black .piece-base {
+    background: linear-gradient(180deg, #5D4037 0%, #3E2723 50%, #4E342E 100%);
+    color: #FFECB3;
+    border: 1px solid #2D1B10;
+}
+
+/* ============================================
+   OVERLAY DE DICAS
+   ============================================ */
+
+.hint-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.hint-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.97);
+    padding: 1.2rem 2rem;
+    border-radius: 20px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--dark-brown);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    animation: hintAppear 0.4s ease-out;
+    z-index: 9998;
+    border: 3px solid var(--warm-yellow);
+    max-width: 80vw;
+    text-align: center;
+}
+
+@keyframes hintAppear {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.game-footer {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 0.8rem;
+}
+
+/* ============================================
+   ARENA DE MINI-GAMES
+   ============================================ */
+
+#miniGameArena {
+    padding: 1rem;
+}
+
+.arena-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at center, rgba(255,217,102,0.2) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.arena-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 750px;
+}
+
+.arena-banner {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.97);
+    padding: 1.2rem 2rem;
+    border-radius: 25px;
+    box-shadow: var(--shadow-medium);
+    width: 95%;
+    border: 3px solid var(--warm-yellow);
+}
+
+.arena-vs-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+}
+
+.arena-attacker-emoji,
+.arena-defender-emoji {
+    font-size: 2.5rem;
+    animation: mascotBounce 1.5s ease-in-out infinite;
+}
+
+.arena-vs {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--soft-orange);
+    text-shadow: 1px 1px 0px var(--dark-brown);
+}
+
+.arena-title {
+    font-size: 1.6rem;
+    color: var(--dark-brown);
+    text-shadow: 2px 2px 0px var(--warm-yellow);
+    margin-bottom: 0.3rem;
+}
+
+.arena-instructions {
+    font-size: 1.1rem;
+    color: var(--dark-brown);
+    line-height: 1.4;
+}
+
+.mini-game-container {
+    width: 95%;
+    max-width: 700px;
+    min-height: 350px;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 25px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid var(--warm-yellow);
+}
+
+.game-status {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--dark-brown);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 0.6rem 1.5rem;
+    border-radius: 15px;
+    text-align: center;
+    min-height: 30px;
+    box-shadow: var(--shadow-soft);
+}
+
+/* ============================================
+   MINI-GAME: BATALHA DO CLIQUE (PEÃO)
+   ============================================ */
+
+.clicker-game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.energy-bar-container {
+    width: 100%;
+    height: 50px;
+    background: var(--light-gray);
+    border-radius: 25px;
+    border: 4px solid var(--dark-brown);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+}
+
+.energy-bar {
+    height: 100%;
+    transition: width 0.1s ease;
+}
+
+.energy-bar.player {
+    background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+}
+
+.energy-bar.bot {
+    background: linear-gradient(90deg, #FF7043 0%, #FF5252 100%);
+    margin-left: auto;
+}
+
+.clicker-animals {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    font-size: 3rem;
+}
+
+.clicker-animals div:nth-child(2) {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--soft-orange);
+}
+
+.click-button {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--warm-yellow) 0%, var(--soft-orange) 100%);
+    border: 6px solid var(--dark-brown);
+    font-size: 2.5rem;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    transition: all 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.click-button:active {
+    transform: scale(0.92);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+/* ============================================
+   MINI-GAME: MEMÓRIA DA SELVA (BISPO)
+   ============================================ */
+
+.memory-game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.memory-grid {
+    display: grid;
+    gap: 8px;
+    perspective: 1000px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.memory-card {
+    width: 70px;
+    height: 70px;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.5s ease;
+    border-radius: 10px;
+    position: relative;
+}
+
+.memory-card.flipped {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    border: 3px solid var(--dark-brown);
+}
+
+.card-back {
+    background: linear-gradient(135deg, var(--primary-green) 0%, #228B22 100%);
+}
+
+.card-back::after {
+    content: '❓';
+    font-size: 1.5rem;
+}
+
+.card-front {
+    background: white;
+    transform: rotateY(180deg);
+}
+
+.memory-score {
+    display: flex;
+    gap: 2rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--dark-brown);
+}
+
+/* ============================================
+   MINI-GAME: CAPTURE O ANIMAL (TORRE)
+   ============================================ */
+
+.reflex-game {
+    position: relative;
+    width: 100%;
+    height: 350px;
+    background: linear-gradient(180deg, #87CEEB 0%, #90EE90 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid var(--dark-brown);
+}
+
+.target-animal {
+    position: absolute;
+    font-size: 2.5rem;
+    cursor: pointer;
+    animation: animalAppear 0.3s ease-out;
+    transition: transform 0.1s ease;
+    user-select: none;
+}
+
+.target-animal:hover {
+    transform: scale(1.3);
+}
+
+@keyframes animalAppear {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.reflex-info {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.95);
+    padding: 0.5rem 1.2rem;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 1rem;
+    box-shadow: var(--shadow-medium);
+    z-index: 5;
+    color: var(--dark-brown);
+}
+
+/* ============================================
+   MINI-GAME: ONDE ESTÁ O ERRO? (CAVALO)
+   ============================================ */
+
+.error-game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.error-grid {
+    display: grid;
+    gap: 10px;
+    padding: 0.5rem;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.error-item {
+    width: 65px;
+    height: 65px;
+    background: white;
+    border: 4px solid var(--dark-brown);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-soft);
+}
+
+.error-item:hover {
+    transform: scale(1.08);
+    border-color: var(--warm-yellow);
+}
+
+.error-item.correct {
+    background: var(--secondary-green);
+    animation: correctPulse 0.5s ease;
+    border-color: #4CAF50;
+}
+
+.error-item.wrong {
+    background: var(--soft-pink);
+    animation: shake 0.5s ease;
+    border-color: #FF5252;
+}
+
+@keyframes correctPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+}
+
+/* ============================================
+   MINI-GAME: MATH FIGHTER (RAINHA)
+   ============================================ */
+
+.math-game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.fight-arena {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(180deg, #2D1B4E 0%, #1A0F2E 100%);
+    border-radius: 15px;
+    border: 3px solid #FFD700;
+}
+
+.fighter {
+    text-align: center;
+    color: white;
+}
+
+.fighter-sprite {
+    font-size: 4rem;
+    animation: fighterIdle 1s ease-in-out infinite;
+}
+
+@keyframes fighterIdle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.fighter-sprite.attacking {
+    animation: attack 0.5s ease;
+}
+
+@keyframes attack {
+    0% { transform: translateX(0) scale(1); }
+    50% { transform: translateX(40px) scale(1.2); }
+    100% { transform: translateX(0) scale(1); }
+}
+
+.health-bar {
+    width: 120px;
+    height: 20px;
+    background: #333;
+    border: 2px solid #FFD700;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+
+.health-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+    transition: width 0.5s ease;
+}
+
+.health-fill.low {
+    background: linear-gradient(90deg, #FF5252 0%, #FF7043 100%);
+}
+
+.math-question {
+    background: white;
+    padding: 1rem 2.5rem;
+    border-radius: 20px;
+    border: 4px solid var(--dark-brown);
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--dark-brown);
+    box-shadow: var(--shadow-medium);
+}
+
+.answer-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+    width: 100%;
+}
+
+.answer-btn {
+    padding: 1rem;
+    font-size: 1.8rem;
+    font-weight: bold;
+    background: white;
+    border: 4px solid var(--dark-brown);
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-soft);
+    font-family: inherit;
+}
+
+.answer-btn:hover {
+    background: var(--warm-yellow);
+    transform: scale(1.05);
+}
+
+.answer-btn.correct {
+    background: var(--secondary-green);
+    animation: correctPulse 0.5s ease;
+}
+
+.answer-btn.wrong {
+    background: var(--soft-pink);
+    animation: shake 0.5s ease;
+}
+
+/* ============================================
+   MINI-GAME: LIGUE OS PONTOS (REI)
+   ============================================ */
+
+.dots-game {
+    position: relative;
+    width: 100%;
+    height: 350px;
+    background: linear-gradient(135deg, #FFF8DC 0%, #FAEBD7 100%);
+    border-radius: 20px;
+    border: 3px solid var(--dark-brown);
+}
+
+.dot {
+    position: absolute;
+    width: 45px;
+    height: 45px;
+    background: var(--warm-yellow);
+    border: 4px solid var(--dark-brown);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--dark-brown);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-medium);
+    z-index: 2;
+}
+
+.dot:hover {
+    transform: scale(1.15);
+    background: #FFE44D;
+}
+
+.dot.active {
+    background: var(--primary-green);
+    animation: dotActive 0.5s ease;
+}
+
+@keyframes dotActive {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+}
+
+.dot.completed {
+    background: var(--secondary-green);
+    cursor: default;
+}
+
+.dots-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ============================================
+   TELA DE RESULTADO
+   ============================================ */
+
+#resultScreen {
+    z-index: 100;
+}
+
+.result-content {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.98);
+    padding: 2.5rem 2rem;
+    border-radius: 35px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 90%;
+    border: 4px solid var(--warm-yellow);
+    position: relative;
+    overflow: hidden;
+}
+
+.result-confetti {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.result-icon {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    animation: celebrateIcon 1s ease-in-out infinite;
+    position: relative;
+    z-index: 2;
+}
+
+@keyframes celebrateIcon {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.1) rotate(-5deg); }
+    75% { transform: scale(1.1) rotate(5deg); }
+}
+
+.result-title {
+    font-size: 2rem;
+    color: var(--dark-brown);
+    text-shadow: 2px 2px 0px var(--warm-yellow);
+    margin-bottom: 0.8rem;
+    position: relative;
+    z-index: 2;
+}
+
+.result-message {
+    font-size: 1.1rem;
+    color: var(--dark-brown);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 2;
+}
+
+.btn-continue {
+    position: relative;
+    z-index: 2;
+}
+
+/* ============================================
+   OVERLAY DE TRANSIÇÃO
+   ============================================ */
+
+.transition-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.transition-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+/* ============================================
+   MENU BUTTONS (START SCREEN)
+   ============================================ */
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin: 1.5rem 0;
+    width: 100%;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.btn-1v1 {
+    background: linear-gradient(135deg, #7BC96F 0%, #4CAF50 100%) !important;
+    color: white !important;
+    border-color: #2E7D32 !important;
+}
+
+.btn-tutorial {
+    background: linear-gradient(135deg, #87CEEB 0%, #5DADE2 100%) !important;
+    color: white !important;
+    border-color: #2E86C1 !important;
+}
+
+/* ============================================
+   TUTORIAL SCREEN (COMO JOGAR)
+   ============================================ */
+
+#tutorialScreen {
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.tutorial-content {
+    background: rgba(255, 255, 255, 0.97);
+    padding: 1.5rem;
+    border-radius: 30px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    max-width: 95%;
+    width: 600px;
+    text-align: center;
+    border: 4px solid var(--warm-yellow);
+}
+
+.tutorial-pieces {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.tutorial-piece-card {
+    background: white;
+    border: 3px solid var(--dark-brown);
+    border-radius: 15px;
+    padding: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-soft);
+}
+
+.tutorial-piece-card:hover,
+.tutorial-piece-card.active {
+    transform: scale(1.1);
+    border-color: var(--warm-yellow);
+    background: var(--warm-yellow);
+    box-shadow: 0 4px 15px rgba(255, 179, 71, 0.5);
+}
+
+.tutorial-card-img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+}
+
+.tutorial-board-area {
+    position: relative;
+    width: 100%;
+    min-height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 1rem 0;
+}
+
+.tutorial-mini-board {
+    display: grid;
+    grid-template-columns: repeat(5, 55px);
+    grid-template-rows: repeat(5, 55px);
+    gap: 0;
+    border: 3px solid var(--dark-brown);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow-medium);
+}
+
+.tutorial-mini-board .t-cell {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    border-right: 1px solid rgba(62,39,35,0.3);
+    border-bottom: 1px solid rgba(62,39,35,0.3);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.tutorial-mini-board .t-cell.t-light {
+    background: #FAEBD7;
+}
+
+.tutorial-mini-board .t-cell.t-dark {
+    background: #6B8E5A;
+}
+
+.tutorial-mini-board .t-cell.t-highlight {
+    background: rgba(255, 217, 102, 0.5) !important;
+    box-shadow: inset 0 0 8px rgba(255, 179, 71, 0.4);
+}
+
+.tutorial-mini-board .t-cell.t-highlight-active {
+    background: rgba(76, 175, 80, 0.6) !important;
+    box-shadow: inset 0 0 15px rgba(76, 175, 80, 0.7);
+    transform: scale(1.05);
+}
+
+.tutorial-mini-board .t-cell.t-piece {
+    background: rgba(135, 206, 235, 0.4) !important;
+    z-index: 2;
+}
+
+.tutorial-mini-board .t-cell.t-arrived {
+    animation: pieceArrive 0.4s ease;
+}
+
+@keyframes pieceArrive {
+    0% { transform: scale(1.3); }
+    50% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+}
+
+.t-piece-img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+}
+
+.t-move-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(46, 125, 50, 0.5);
+    display: block;
+    transition: all 0.2s ease;
+}
+
+.tutorial-demo-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0.5rem 0;
+}
+
+.tutorial-play-btn {
+    background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tutorial-play-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+
+.tutorial-play-btn:active {
+    transform: scale(0.95);
+}
+
+.tutorial-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    margin: 1rem 0;
+}
+
+.tutorial-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.tutorial-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ccc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tutorial-dot.active {
+    background: var(--warm-yellow);
+    transform: scale(1.3);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.btn-back-tutorial {
+    margin-top: 0.5rem;
+    font-size: 1.2rem !important;
+    padding: 0.6rem 1rem !important;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ============================================
+   CAMERA BUTTON (VIRAR TABULEIRO)
+   ============================================ */
+
+.btn-camera {
+    font-size: 1.2rem !important;
+    padding: 0.7rem 1rem !important;
+}
+
+/* Zoom buttons */
+.btn-zoom {
+    font-size: 1rem !important;
+    padding: 0.6rem 0.9rem !important;
+    font-weight: bold;
+}
+
+/* Zoom levels */
+.board-wrapper.zoom-1 { --board-zoom: 1; }
+.board-wrapper.zoom-2 { --board-zoom: 1.15; }
+.board-wrapper.zoom-3 { --board-zoom: 1.3; }
+.board-wrapper.zoom-4 { --board-zoom: 1.45; }
+
+/* Board flip - keep same 3D angle when flipped */
+.board-frame.flipped {
+    transform: rotateX(25deg);
+}
+
+.board-frame.flipping {
+    transition: transform 0.8s ease-in-out;
+}
+
+/* ============================================
+   1v1 TURN PASS OVERLAY
+   ============================================ */
+
+#turnPassOverlay {
+    z-index: 10001;
+}
+
+.pass-device {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.97);
+    padding: 3rem 2.5rem;
+    border-radius: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    border: 4px solid var(--warm-yellow);
+}
+
+.pass-icon {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    animation: celebrateIcon 1s ease-in-out infinite;
+}
+
+.pass-text {
+    font-size: 1.2rem;
+    color: var(--dark-brown);
+    margin-bottom: 0.3rem;
+}
+
+.pass-player {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--dark-brown);
+    text-shadow: 2px 2px 0 var(--warm-yellow);
+    margin-bottom: 1.5rem;
+}
+
+/* ============================================
+   RESPONSIVIDADE
+   ============================================ */
+
+@media (max-width: 768px) {
+    :root {
+        --cell-size: min(9vw, 45px);
+    }
+    
+    .game-hud {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.85rem;
+    }
+    
+    .hud-avatar {
+        width: 35px;
+        height: 35px;
+        font-size: 1.2rem;
+    }
+    
+    .arena-title {
+        font-size: 1.3rem;
+    }
+    
+    .mini-game-container {
+        padding: 1rem;
+    }
+    
+    .memory-card {
+        width: 55px;
+        height: 55px;
+    }
+    
+    .error-item {
+        width: 50px;
+        height: 50px;
+        font-size: 1.8rem;
+    }
+}
+
+/* ============================================
+   ACESSIBILIDADE
+   ============================================ */
+
+button:focus,
+.cell:focus,
+.piece:focus {
+    outline: 4px solid var(--warm-yellow);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xadrez no Zoológico - Jogo Educativo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Zoo Background Layer -->
+    <div class="zoo-bg">
+        <div class="zoo-clouds">
+            <div class="cloud c1"></div>
+            <div class="cloud c2"></div>
+            <div class="cloud c3"></div>
+        </div>
+        <div class="zoo-trees">
+            <div class="tree t1">🌳</div>
+            <div class="tree t2">🌴</div>
+            <div class="tree t3">🌳</div>
+            <div class="tree t4">🌴</div>
+            <div class="tree t5">🌳</div>
+        </div>
+        <div class="zoo-fence"></div>
+        <div class="zoo-bushes">
+            <span>🌿</span><span>🌺</span><span>🌿</span><span>🌻</span><span>🌿</span><span>🌺</span><span>🌿</span>
+        </div>
+    </div>
+
+    <div class="sparkles-layer" id="sparklesLayer"></div>
+
+    <!-- ==================== TELA DE INÍCIO ==================== -->
+    <div id="startScreen" class="screen active">
+        <div class="start-content">
+            <div class="title-badge">
+                <span class="title-zoo">🌿</span>
+                <h1 class="game-title">Xadrez no<br>Zoológico</h1>
+                <span class="title-zoo">🌿</span>
+            </div>
+            <div class="mascot-row">
+                <div class="mascot-circle" style="--delay:0s; --bg: linear-gradient(135deg,#FFD700,#FFA500)">🦁</div>
+                <div class="mascot-circle" style="--delay:0.2s; --bg: linear-gradient(135deg,#8B4513,#A0522D)">🦍</div>
+                <div class="mascot-circle" style="--delay:0.4s; --bg: linear-gradient(135deg,#32CD32,#228B22)">🦜</div>
+                <div class="mascot-circle" style="--delay:0.6s; --bg: linear-gradient(135deg,#666,#333)">🦓</div>
+                <div class="mascot-circle" style="--delay:0.8s; --bg: linear-gradient(135deg,#FFA500,#FF6347)">🐆</div>
+                <div class="mascot-circle" style="--delay:1s; --bg: linear-gradient(135deg,#CD853F,#8B0000)">🐜</div>
+            </div>
+            <div class="menu-buttons">
+                <button id="startBtn" class="btn-start">
+                    <span class="btn-icon">🤖</span>
+                    Jogar vs Bot
+                </button>
+                <button id="start1v1Btn" class="btn-start btn-1v1">
+                    <span class="btn-icon">👥</span>
+                    1 vs 1
+                </button>
+                <button id="howToPlayBtn" class="btn-start btn-tutorial">
+                    <span class="btn-icon">📖</span>
+                    Como Jogar
+                </button>
+            </div>
+            <div class="start-tips">
+                <p>🐾 Brancas = Insetos 🐜 | Pretas = Felinos 🐆</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TUTORIAL (COMO JOGAR) ==================== -->
+    <div id="tutorialScreen" class="screen">
+        <div class="tutorial-content">
+            <div class="tutorial-pieces" id="tutorialPieces">
+                <!-- Populated by JS -->
+            </div>
+            <div class="tutorial-board-area">
+                <div class="tutorial-mini-board" id="tutorialBoard"></div>
+                <div class="tutorial-arrows" id="tutorialArrows"></div>
+            </div>
+            <div class="tutorial-demo-area" id="tutorialDemoArea">
+                <div class="tutorial-demo-label" id="tutorialDemoLabel"></div>
+                <button class="tutorial-play-btn" id="tutorialPlayBtn">▶️</button>
+            </div>
+            <div class="tutorial-nav">
+                <button id="tutorialPrevBtn" class="btn-action">◀️</button>
+                <div class="tutorial-dots" id="tutorialDots"></div>
+                <button id="tutorialNextBtn" class="btn-action">▶️</button>
+            </div>
+            <button id="tutorialBackBtn" class="btn-action btn-back-tutorial">🏠</button>
+        </div>
+    </div>
+
+    <!-- ==================== TABULEIRO DE XADREZ ==================== -->
+    <div id="chessBoard" class="screen">
+        <div class="game-hud">
+            <div class="hud-player">
+                <div class="hud-avatar" id="hudAvatarP1">🐜</div>
+                <div class="hud-info">
+                    <span class="hud-name" id="hudNameP1">Jogador 1</span>
+                    <div class="hud-stars">⭐ <span id="playerScore">0</span></div>
+                </div>
+            </div>
+            <div class="hud-center">
+                <div class="hud-turn" id="turnBadge">
+                    <span id="turnText">Sua vez!</span>
+                </div>
+                <div class="hud-captured" id="capturedDisplay"></div>
+            </div>
+            <div class="hud-player hud-bot">
+                <div class="hud-info">
+                    <span class="hud-name" id="hudNameP2">Bot</span>
+                    <div class="hud-stars">⭐ <span id="botScore">0</span></div>
+                </div>
+                <div class="hud-avatar" id="hudAvatarP2">🐆</div>
+            </div>
+        </div>
+        
+        <div class="board-wrapper">
+            <div class="board-frame" id="boardFrame">
+                <div class="board-coords-top" id="coordsTop">
+                    <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+                </div>
+                <div class="board-middle">
+                    <div class="board-coords-left" id="coordsLeft">
+                        <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+                    </div>
+                    <div id="board" class="chess-board"></div>
+                </div>
+            </div>
+            <div id="hintOverlay" class="hint-overlay"></div>
+        </div>
+
+        <div class="game-footer">
+            <button id="zoomOutBtn" class="btn-action btn-zoom" title="Diminuir">🔍−</button>
+            <button id="zoomInBtn" class="btn-action btn-zoom" title="Aumentar">🔍+</button>
+            <button id="cameraBtn" class="btn-action btn-camera" title="Virar tabuleiro">📷</button>
+            <button id="hintBtn" class="btn-action">💡 Dica</button>
+            <button id="backBtn" class="btn-action btn-back">🏠 Menu</button>
+        </div>
+    </div>
+
+    <!-- ==================== ARENA DE MINI-GAMES ==================== -->
+    <div id="miniGameArena" class="screen">
+        <div class="arena-bg"></div>
+        <div class="arena-content">
+            <div class="arena-banner">
+                <div class="arena-vs-badge">
+                    <span class="arena-attacker-emoji" id="arenaAttackerEmoji">🦁</span>
+                    <span class="arena-vs">VS</span>
+                    <span class="arena-defender-emoji" id="arenaDefenderEmoji">🐜</span>
+                </div>
+                <h2 id="miniGameTitle" class="arena-title">Mini-Game</h2>
+                <p id="miniGameInstructions" class="arena-instructions">Instruções</p>
+            </div>
+            <div id="miniGameContainer" class="mini-game-container"></div>
+            <div id="gameStatus" class="game-status"></div>
+        </div>
+    </div>
+
+    <!-- ==================== TELA DE RESULTADO ==================== -->
+    <div id="resultScreen" class="screen">
+        <div class="result-content">
+            <div class="result-confetti" id="resultConfetti"></div>
+            <div id="resultIcon" class="result-icon"></div>
+            <h2 id="resultTitle" class="result-title"></h2>
+            <p id="resultMessage" class="result-message"></p>
+            <button id="continueBtn" class="btn-start btn-continue">
+                <span class="btn-icon">▶️</span>
+                Continuar
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== OVERLAY DE TRANSIÇÃO ==================== -->
+    <div id="transitionOverlay" class="transition-overlay"></div>
+
+    <!-- ==================== OVERLAY DE PASSAGEM DE VEZ (1v1) ==================== -->
+    <div id="turnPassOverlay" class="transition-overlay">
+        <div class="pass-device">
+            <div class="pass-icon" id="passIcon">🐆</div>
+            <div class="pass-text">Passe o dispositivo para</div>
+            <div class="pass-player" id="passPlayer">Jogador 2</div>
+            <button id="passReadyBtn" class="btn-start">
+                <span class="btn-icon">✅</span>
+                Estou Pronto!
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
